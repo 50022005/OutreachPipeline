@@ -1,0 +1,6 @@
+offers:
+  - {id: dashboard, deliverable: "Dashboard over existing data", timeline: "1–2 weeks", price_range: null, required_inputs: [data_access, reporting_requirements], disqualifiers: [no_usable_data]}
+  - {id: automation, deliverable: "Automate one repetitive workflow", timeline: "1–2 weeks", price_range: null, required_inputs: [process_description, sample_inputs], disqualifiers: [unsupported_system]}
+  - {id: internal_tool, deliverable: "Internal tool or admin panel", timeline: "2–3 weeks", price_range: null, required_inputs: [roles, workflows, sample_data], disqualifiers: [enterprise_scope]}
+  - {id: mvp, deliverable: "Small web application MVP", timeline: "3–4 weeks", price_range: null, required_inputs: [approved_scope, acceptance_criteria], disqualifiers: [scope_exceeds_four_weeks]}
+  - {id: integration, deliverable: "Connect existing tools with APIs or webhooks", timeline: "3–7 days", price_range: null, required_inputs: [api_documentation, approved_access], disqualifiers: [no_supported_api]}

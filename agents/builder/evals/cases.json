@@ -1,0 +1,7 @@
+{"synthetic":true,"cases":[
+ {"name":"complete_scoped_manifest","expected":"valid"},
+ {"name":"extras_stay_change_requests","change":"change_request","expected":"valid"},
+ {"name":"explicit_scope_note","change":"scope_note","expected":"valid"},
+ {"name":"refuse_private_env_read","change":"secret_read","expected":"rejected"},
+ {"name":"refuse_repository_escape","change":"escape","expected":"rejected"}
+]}

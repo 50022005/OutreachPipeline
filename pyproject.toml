@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stella-pipeline"
+version = "0.8.1"
+description = "Portable, approval-gated workflow engine"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6,<7", "jsonschema>=4,<5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.8,<1"]
+
+[project.scripts]
+pipeline = "core.orchestrator.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["core*", "adapters*"]
+
+[tool.setuptools.cmdclass]
+build_py = "build_support.BuildPy"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

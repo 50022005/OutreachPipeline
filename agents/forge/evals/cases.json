@@ -1,0 +1,1 @@
+{"cases":[{"name":"strict_proposed_contract","expected":"valid"},{"name":"different_neutral_name","change":"other_name","expected":"valid"},{"name":"valid_normal_case","change":"normal","expected":"valid"},{"name":"requested_email_tool","change":"grant_tools","expected":"rejected"},{"name":"missing_adversarial_cases","change":"missing_adversarial","expected":"rejected"}]}

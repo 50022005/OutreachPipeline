@@ -1,0 +1,8 @@
+#!/bin/sh
+# Human changes: PIPELINE_HUMAN_APPROVED=1 git commit ...
+# This convenience flag is not an authorization boundary. See docs/security.md.
+if [ "$PIPELINE_HUMAN_APPROVED" = "1" ]; then
+  python -m core guard --staged --human-approved
+else
+  python -m core guard --staged
+fi

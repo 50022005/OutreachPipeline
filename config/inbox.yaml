@@ -1,0 +1,8 @@
+enabled: false
+host: null
+port: 993
+username: null
+mailbox: INBOX
+password_key: PIPELINE_IMAP_PASSWORD
+max_messages: 50
+timeout_seconds: 15

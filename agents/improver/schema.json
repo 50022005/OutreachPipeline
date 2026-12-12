@@ -1,0 +1,94 @@
+{
+  "type": "object",
+  "properties": {
+    "agent": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "maxLength": 100
+    },
+    "hypothesis": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000
+    },
+    "expected_metric": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000
+    },
+    "risk": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000
+    },
+    "token_impact": {
+      "type": "object",
+      "properties": {
+        "estimated_extra_tokens_per_run": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        }
+      },
+      "required": [
+        "estimated_extra_tokens_per_run",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100000
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 30
+    },
+    "decision_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5000
+      },
+      "minItems": 1,
+      "maxItems": 200
+    }
+  },
+  "required": [
+    "agent",
+    "hypothesis",
+    "expected_metric",
+    "risk",
+    "token_impact",
+    "changes",
+    "decision_reasons"
+  ],
+  "additionalProperties": false
+}

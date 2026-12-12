@@ -1,0 +1,30 @@
+name: Foundation checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest
+      - run: python -m core render --check
+      - run: python -m core guard
+  protected-changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    environment: pipeline-human-review
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install -e .
+      - name: Check changes after environment approval
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python -m core guard --base-ref "$BASE_SHA" --human-approved

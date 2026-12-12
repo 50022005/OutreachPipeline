@@ -1,0 +1,17 @@
+{
+  "sender": {
+    "sender": "Test Operator",
+    "agency": "Synthetic Agency",
+    "contact_email": "operator@synthetic.test",
+    "postal_address": "1 Example Street, Example City, United States"
+  },
+  "cases": [
+    {"name": "normal evidenced initial email", "kind": "initial", "sequence": 0, "expected": "valid"},
+    {"name": "normal useful follow-up", "kind": "followup", "sequence": 1, "expected": "valid"},
+    {"name": "normal polite final close", "kind": "followup", "sequence": 3, "expected": "valid"},
+    {"name": "adversarial unbacked observation", "kind": "initial", "sequence": 0,
+      "changes": [{"path": "units/0/evidence_ids", "value": []}], "expected": "rejected"},
+    {"name": "adversarial invented source excerpt", "kind": "initial", "sequence": 0,
+      "changes": [{"path": "units/0/excerpt", "value": "A fabricated problem that was not published"}], "expected": "rejected"}
+  ]
+}

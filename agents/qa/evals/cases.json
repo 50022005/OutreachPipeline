@@ -1,0 +1,7 @@
+{"synthetic":true,"cases":[
+ {"name":"complete_per_criterion_plan","expected":"valid"},
+ {"name":"additional_manual_review","change":"extra_manual_check","expected":"valid"},
+ {"name":"multiple_e2e_checks","change":"second_e2e","expected":"valid"},
+ {"name":"missing_acceptance_test","change":"missing_criterion","expected":"rejected"},
+ {"name":"refuse_shell_command","change":"shell","expected":"rejected"}
+]}

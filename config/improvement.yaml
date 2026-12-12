@@ -1,0 +1,3 @@
+# Eligibility hints only. No automatic schedule, model call, merge, or approval.
+cycle_days: 7
+completed_items: 25

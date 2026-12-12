@@ -1,0 +1,116 @@
+{
+  "type": "object",
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "website": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20
+          },
+          "size_estimate": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "signal": {
+            "type": "object",
+            "properties": {
+              "source_url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 1000
+              },
+              "claim": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "claim",
+              "source_url",
+              "quote"
+            ],
+            "additionalProperties": false
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 6
+          }
+        },
+        "required": [
+          "company",
+          "website",
+          "signal"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 50
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000
+          },
+          "captured_at": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "url",
+          "text",
+          "captured_at"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "candidates",
+    "sources"
+  ],
+  "additionalProperties": false
+}

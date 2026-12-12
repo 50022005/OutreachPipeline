@@ -1,0 +1,11 @@
+# Null intentionally blocks model dispatch until a human configures budgets.
+tokens:
+  run: null
+  project: null
+  day: null
+  week: null
+currency: USD
+pricing_verified_at: null
+warning_fraction: 0.8
+max_validation_retries: 1
+max_qa_rounds: 3

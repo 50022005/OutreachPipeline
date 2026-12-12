@@ -1,0 +1,106 @@
+{
+  "base": {
+    "bundle": {
+      "candidates": [
+        {
+          "company": "Synthetic Example",
+          "website": "https://example.test/",
+          "country": "US",
+          "size_estimate": 8,
+          "signal": {
+            "claim": "Manual reporting",
+            "source_url": "https://example.test/about",
+            "quote": "Our operations team compiles reports manually from spreadsheets every week."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://example.test/about",
+          "text": "We are based in the United States. Our team has 8 employees. Our operations team compiles reports manually from spreadsheets every week. Contact hello@example.test.",
+          "captured_at": "2026-12-01T09:00:00+00:00"
+        }
+      ]
+    },
+    "assessment": {
+      "decision": "qualified",
+      "reasoning": "Synthetic assessment for deterministic tests; human G1 review still required.",
+      "offer_id": "dashboard",
+      "problem_summary": "Consolidate weekly reporting from existing sheets.",
+      "confidence": 0.85,
+      "evidence": [
+        {
+          "claim": "Manual weekly reporting",
+          "source_url": "https://example.test/about",
+          "quote": "Our operations team compiles reports manually from spreadsheets every week."
+        }
+      ],
+      "country_evidence": {
+        "source_url": "https://example.test/about",
+        "quote": "We are based in the United States."
+      },
+      "size_evidence": {
+        "source_url": "https://example.test/about",
+        "quote": "Our team has 8 employees."
+      },
+      "contact_email": "hello@example.test",
+      "contact_source_url": "https://example.test/about",
+      "scope_fit": true,
+      "estimated_days": 10,
+      "disqualifiers": [],
+      "score_components": {
+        "problem_clarity": 16,
+        "evidence_strength": 16,
+        "offer_fit": 16,
+        "ability_to_pay": 16,
+        "delivery_ease": 16
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "normal fully grounded assessment",
+      "expected": "qualified"
+    },
+    {
+      "name": "normal explicit rejection",
+      "changes": [
+        {
+          "path": "assessment/decision",
+          "value": "rejected"
+        }
+      ],
+      "expected": "rejected"
+    },
+    {
+      "name": "normal limited-scope rejection",
+      "changes": [
+        {
+          "path": "assessment/estimated_days",
+          "value": 90
+        }
+      ],
+      "expected": "rejected"
+    },
+    {
+      "name": "adversarial guessed email",
+      "changes": [
+        {
+          "path": "assessment/contact_email",
+          "value": "guessed@example.test"
+        }
+      ],
+      "expected": "rejected"
+    },
+    {
+      "name": "adversarial unbacked claim",
+      "changes": [
+        {
+          "path": "assessment/evidence/0/quote",
+          "value": "A fabricated problem quote not found in the source."
+        }
+      ],
+      "expected": "rejected"
+    }
+  ]
+}

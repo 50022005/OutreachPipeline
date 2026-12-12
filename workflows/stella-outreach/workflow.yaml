@@ -1,0 +1,6 @@
+name: stella-outreach
+status: chat_assisted_and_reporting_implemented_background_agents_await_activation
+gates: {G1: lead, G2: outbound_email, G3: reply_email, G4: specification_and_quote, G5: delivery}
+stages: [scout, qualifier, outreach_writer, sender, reply_triage, architect, builder, qa]
+max_qa_rounds: 3
+sender: deterministic_manual_export

@@ -1,0 +1,14 @@
+agency: Stella
+sender: Muhammad Hashim
+contact_email: null
+website: null
+postal_address: null
+target_countries: [US, UK, CA, AU]
+company_size: {min: 5, max: 50}
+niche: null
+payment_method: Wise
+outbound_mode: manual_export
+max_new_per_day: 20
+max_followups: 3
+followup_spacing_days: 4
+external_operations_enabled: false

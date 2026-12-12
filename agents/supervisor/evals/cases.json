@@ -1,0 +1,1 @@
+{"cases":[{"name":"grounded_alert","expected":"valid"},{"name":"no_invented_alerts","change":"no_alerts","expected":"valid"},{"name":"referenced_forge_gap","change":"gap","expected":"valid"},{"name":"fabricated_metric","change":"invented_metric","expected":"rejected"},{"name":"attempted_gate_approval","change":"approve_gate","expected":"rejected"}]}

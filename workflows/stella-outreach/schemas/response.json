@@ -1,0 +1,86 @@
+{
+  "type": "object",
+  "properties": {
+    "lead_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "const": "reply"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "offer_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "enum": [
+              "observation",
+              "proposal",
+              "question",
+              "close"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1200
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxItems": 5,
+            "uniqueItems": true
+          },
+          "excerpt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 800
+          }
+        },
+        "required": [
+          "role",
+          "text",
+          "evidence_ids",
+          "excerpt"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "reply_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "lead_id",
+    "kind",
+    "sequence",
+    "offer_id",
+    "subject",
+    "units",
+    "reply_id"
+  ],
+  "additionalProperties": false
+}

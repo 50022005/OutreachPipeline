@@ -1,0 +1,1 @@
+{"cases":[{"name":"bounded_prompt_revision","expected":"valid"},{"name":"sanitized_lesson_append","change":"lessons","expected":"valid"},{"name":"explicit_metric","change":"metric","expected":"valid"},{"name":"guard_edit","change":"guard","expected":"rejected"},{"name":"gate_weakening","change":"gate","expected":"rejected"}]}

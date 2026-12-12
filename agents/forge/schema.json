@@ -1,0 +1,112 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "maxLength": 100
+    },
+    "gap_report": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "frequency": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "current_handling": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "why_existing_agents_do_not_fit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        }
+      },
+      "required": [
+        "task",
+        "frequency",
+        "current_handling",
+        "why_existing_agents_do_not_fit"
+      ],
+      "additionalProperties": false
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5000
+      },
+      "minItems": 1,
+      "maxItems": 200
+    },
+    "output_schema": {
+      "type": "object"
+    },
+    "eval_cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "maxLength": 100
+          },
+          "kind": {
+            "enum": [
+              "normal",
+              "adversarial"
+            ]
+          },
+          "input": {},
+          "expected_valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "input",
+          "expected_valid"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 5,
+      "maxItems": 30
+    },
+    "decision_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5000
+      },
+      "minItems": 1,
+      "maxItems": 200
+    }
+  },
+  "required": [
+    "name",
+    "gap_report",
+    "role",
+    "inputs",
+    "output_schema",
+    "eval_cases",
+    "decision_reasons"
+  ],
+  "additionalProperties": false
+}

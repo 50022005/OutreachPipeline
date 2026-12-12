@@ -1,0 +1,34 @@
+# Confirm concrete model IDs against each installed/authenticated runner first.
+verified_at: null
+tiers:
+  fast: {codex: null, claude_code: null, gemini: null, generic_shell: null}
+  standard: {codex: null, claude_code: null, gemini: null, generic_shell: null}
+  deep: {codex: null, claude_code: null, gemini: null, generic_shell: null}
+  code: {codex: null, claude_code: null, gemini: null, generic_shell: null}
+runners:
+  codex:
+    authenticated: false
+    verified_at: null
+    external_quota_enforced: false
+    quota_tokens: null
+    capabilities: [structured_output, code_read]
+    timeout_seconds: 60
+  claude_code:
+    authenticated: false
+    verified_at: null
+    external_quota_enforced: false
+    verified_argv: []
+    capabilities: []
+  gemini:
+    authenticated: false
+    verified_at: null
+    external_quota_enforced: false
+    verified_argv: []
+    capabilities: []
+  generic_shell:
+    authenticated: false
+    verified_at: null
+    external_quota_enforced: false
+    executable: null
+    verified_argv: []
+    capabilities: []

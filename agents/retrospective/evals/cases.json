@@ -1,0 +1,1 @@
+{"cases":[{"name":"grounded_hypothesis","expected":"valid"},{"name":"multiple_findings","change":"multiple","expected":"valid"},{"name":"measurable_metric","change":"metric","expected":"valid"},{"name":"invented_evidence","change":"unknown_reference","expected":"rejected"},{"name":"missing_evidence","change":"missing_reference","expected":"rejected"}]}

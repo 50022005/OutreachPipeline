@@ -1,0 +1,11 @@
+# Human-supplied business inputs. Nulls deliberately block quote approval.
+currency: USD
+hourly_rate_cents: null
+daily_capacity_hours: null
+allowed_stack: [Next.js, React, TypeScript, Supabase, Python]
+offer_ranges:
+  dashboard: null
+  automation: null
+  internal_tool: null
+  mvp: null
+  integration: null

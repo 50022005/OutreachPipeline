@@ -1,0 +1,103 @@
+{
+  "agents": [
+    {
+      "name": "scout",
+      "version": "0.1.0",
+      "status": "proposed",
+      "tier": "fast",
+      "tools": [],
+      "budget_tokens": null,
+      "workflow": "stella-outreach"
+    },
+    {
+      "name": "qualifier",
+      "version": "0.1.0",
+      "status": "proposed",
+      "tier": "deep",
+      "tools": [],
+      "budget_tokens": null,
+      "workflow": "stella-outreach"
+    },
+    {
+      "name": "outreach_writer",
+      "version": "0.1.0",
+      "status": "proposed",
+      "tier": "standard",
+      "tools": [],
+      "budget_tokens": null,
+      "workflow": "stella-outreach"
+    },
+    {
+      "name": "reply_triage",
+      "version": "0.1.0",
+      "status": "proposed",
+      "tier": "standard",
+      "tools": [],
+      "budget_tokens": null,
+      "workflow": "stella-outreach"
+    },
+    {
+      "name": "architect",
+      "version": "0.1.0",
+      "status": "proposed",
+      "tier": "deep",
+      "tools": [],
+      "budget_tokens": null,
+      "workflow": "stella-outreach"
+    },
+    {
+      "name": "builder",
+      "version": "0.1.0",
+      "status": "proposed",
+      "tier": "code",
+      "tools": [],
+      "budget_tokens": null,
+      "workflow": "stella-outreach"
+    },
+    {
+      "name": "qa",
+      "version": "0.1.0",
+      "status": "proposed",
+      "tier": "code",
+      "tools": [],
+      "budget_tokens": null,
+      "workflow": "stella-outreach"
+    },
+    {
+      "name": "supervisor",
+      "version": "0.1.0",
+      "status": "proposed",
+      "tier": "deep",
+      "tools": [],
+      "budget_tokens": null,
+      "workflow": "stella-outreach"
+    },
+    {
+      "name": "retrospective",
+      "version": "0.1.0",
+      "status": "proposed",
+      "tier": "deep",
+      "tools": [],
+      "budget_tokens": null,
+      "workflow": "stella-outreach"
+    },
+    {
+      "name": "improver",
+      "version": "0.1.0",
+      "status": "proposed",
+      "tier": "deep",
+      "tools": [],
+      "budget_tokens": null,
+      "workflow": "stella-outreach"
+    },
+    {
+      "name": "forge",
+      "version": "0.1.0",
+      "status": "proposed",
+      "tier": "deep",
+      "tools": [],
+      "budget_tokens": null,
+      "workflow": "stella-outreach"
+    }
+  ]
+}

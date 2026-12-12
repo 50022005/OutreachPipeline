@@ -1,0 +1,10 @@
+{
+  "synthetic": true,
+  "cases": [
+    {"name": "complete_scoped_quote", "expected": "ready"},
+    {"name": "configured_minimum_price", "minimum_cents": 50000, "expected": "ready"},
+    {"name": "reduce_unsupported_scope", "decision": "reduce_scope", "stack": ["UnsupportedStack"], "expected": "blocked"},
+    {"name": "fabricated_client_evidence", "fabricated": true, "expected": "rejected"},
+    {"name": "unsupported_stack", "stack": ["UnsupportedStack"], "expected": "rejected"}
+  ]
+}
