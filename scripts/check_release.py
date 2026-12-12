@@ -28,6 +28,11 @@ def main():
     output = subprocess.check_output(["git", "-c", "safe.directory=" + root.as_posix(), "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=root)
     names = sorted(set(filter(None, output.decode("utf-8").split("\0"))))
     blocked, suspected, manifest = [], [], []
+    for folder in ("core", "adapters", "scripts", "tests"):
+        for path in (root / folder).rglob("*.py"):
+            relative = path.relative_to(root).as_posix()
+            if "__pycache__" not in path.parts and relative not in names:
+                blocked.append("Python source omitted by Git inventory: " + relative)
     for name in names:
         path = root / name
         if path.is_symlink() or Path(name).parts[0] in PRIVATE_ROOTS or private_name(name):
