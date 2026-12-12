@@ -1,6 +1,5 @@
 include build_support.py README.md AGENTS.md CLAUDE.md GEMINI.md registry.yaml .env.example
 include LICENSE SECURITY.md CONTRIBUTING.md CHANGELOG.md .gitattributes
-include stella-pipeline-master-prompt.md stella-pipeline-master-prompt-v2.md
 include core/constitution.md core/guards/approved-agents.json
 recursive-include agents *.md *.json
 recursive-include config *.yaml

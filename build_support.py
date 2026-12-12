@@ -19,7 +19,6 @@ class BuildPy(build_py):
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         for name in ("AGENTS.md", "CLAUDE.md", "GEMINI.md", "registry.yaml", ".env.example", "README.md",
                      "LICENSE", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md",
-                     "stella-pipeline-master-prompt.md", "stella-pipeline-master-prompt-v2.md",
                      "core/constitution.md", "core/guards/approved-agents.json"):
             destination = target / name
             destination.parent.mkdir(parents=True, exist_ok=True)

@@ -1,10 +1,53 @@
-# Pipeline
+# OutreachPipeline
 
-Open this folder in Codex and say **“do outreach for [your target niche]”**. The current chat is the brain; this engine supplies private memory, evidence validation, and approval gates. You do not need a second model process or API keys for this workflow. See [the chat guide](docs/chat-workflow.md).
+A reusable outreach workflow you can run from a Codex chat. Bring your own business, target niche, and offers; the pipeline keeps private memory, validates evidence, and tracks human approvals.
 
-The assistant handles normal setup, runs `python -m core assist` to resume saved work, asks only for business information needed next, and stops for your G1–G5 decisions. Nothing is sent automatically. Current-chat usage is not measured by the local ledger and is never reported as free or quota-enforced. Optional standalone runners retain their separate authentication, quota, and budget requirements.
+## Get started: clone, open in Codex, say “Do outreach”
 
-Phase 8 adds reports, supervisor briefs, chat-scoped handoffs, and portability checks. Read the original master prompt first, then v2; v2 defines the underlying architecture. The build plan is in `docs/implementation-plan.md`.
+You need **Codex, Python 3.11+, and Git** available on your computer. The repository is public and MIT-licensed, so anyone can clone and use it.
+
+1. **Clone the repository** in a terminal:
+
+   ```sh
+   git clone https://github.com/50022005/OutreachPipeline.git
+   cd OutreachPipeline
+   ```
+
+2. **Open the cloned `OutreachPipeline` folder in Codex** as your project/workspace. Start a new chat with that folder selected so Codex loads the repository's `AGENTS.md` instructions.
+
+3. **Send this message:**
+
+   ```text
+   Do outreach.
+   ```
+
+   You can also give it a target immediately:
+
+   ```text
+   Do outreach for small accounting firms in the UK.
+   ```
+
+**That is enough to get started.** You do not need to read developer documentation, memorize CLI commands, or manually configure background agents first.
+
+### What happens next
+
+Codex reads the project instructions, checks saved pipeline state, and handles ordinary dependency installation and initialization within your computer's permissions. On a first run, it asks for the business information needed for the next step, usually your target niche. It then researches public business sources, validates evidence, and prepares leads for your review. Sender identity and a business address are needed before drafting/export; pricing is requested when a quote needs it.
+
+The current Codex chat supplies the reasoning. **No additional model API keys, second model process, or standalone-runner budgets are required for this chat workflow.** You still need access to Codex and its normal tools; chat usage is subject to your Codex access and limits. The local engine does not measure hosted-chat tokens or cost.
+
+Your business settings, leads, drafts, reports, and client work stay outside this shared engine repository. Private state defaults to `~/.pipeline`; Codex sets it up explicitly. Never put credentials or client data into this repository.
+
+You review leads and approve outgoing drafts at the applicable gates. **Nothing is sent automatically:** the current engine exports approved messages for manual sending. Work continues while the chat is active; it does not run unattended after the conversation stops.
+
+### Continue in another chat
+
+Open the same folder in a new Codex chat and say **“Do outreach”** or **“Continue outreach.”** Using the same private state on the same computer, Codex resumes saved targets and pending work. You do not need the original conversation. Custom `PIPELINE_HOME` settings must stay consistent across chats.
+
+See [the chat workflow guide](docs/chat-workflow.md) for details. The sections below document the engine and optional manual commands; they are not extra onboarding steps.
+
+## Engine overview
+
+The engine includes reports, supervisor briefs, chat-scoped handoffs, and portability checks. Contributors can consult [the implementation plan](docs/implementation-plan.md), the workflow guides, and the agent contracts for the implemented architecture.
 
 Scout intake, public page capture, strict qualification, and G1 lead review are implemented. See `docs/lead-engine.md` for input formats and commands. Model agents remain proposed until a human activates them and configures verified models and budgets.
 
@@ -12,9 +55,9 @@ Email drafting, evidence claim maps, G2 review/edits, private CSV export, manual
 
 Inbox ingestion, conservative reply triage, bounce/complaint suppression, G3 response review, and opt-in read-only IMAP polling are implemented. See `docs/inbox.md`. `.eml`/Maildir import and the synthetic demo need no mailbox credentials.
 
-## Install and check
+## Manual installation and developer checks (optional)
 
-Requires Python 3.11+ and Git. From a checkout:
+Codex can handle the normal chat setup above. For manual setup or development, use Python 3.11+ and Git. From a checkout:
 
 ```powershell
 python -m pip install -e ".[dev]"
@@ -112,4 +155,4 @@ There are 55 deterministic contract cases, reported separately from model/tier q
 
 ## Release status
 
-Version 0.8.1 has completed its initial owner review. See [the release checklist](docs/release-review.md), [contributing](CONTRIBUTING.md), and [security boundaries](SECURITY.md). Licensed under [MIT](LICENSE), copyright 2026 Muhammad Hashim. The owner approved the initial changes and publication to `50022005/OutreachPipeline` as a private repository. Fresh-machine/live-provider acceptance remains unverified.
+Version 0.8.1 has completed its initial owner review. See [the release checklist](docs/release-review.md), [contributing](CONTRIBUTING.md), and [security boundaries](SECURITY.md). Licensed under [MIT](LICENSE), copyright 2026 Muhammad Hashim. The project is published publicly at [50022005/OutreachPipeline](https://github.com/50022005/OutreachPipeline). Fresh-machine/live-provider acceptance remains unverified.

@@ -25,7 +25,7 @@ def engine(tmp_path):
     root.mkdir()
     for name in ("agents", "config", "workflows", "knowledge", ".claude"):
         shutil.copytree(ROOT / name, root / name)
-    for name in ("registry.yaml", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "stella-pipeline-master-prompt.md", "stella-pipeline-master-prompt-v2.md", "core/constitution.md", "core/guards/approved-agents.json"):
+    for name in ("registry.yaml", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "core/constitution.md", "core/guards/approved-agents.json"):
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)

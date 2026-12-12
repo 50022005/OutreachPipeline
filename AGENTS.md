@@ -3,7 +3,7 @@
 
 Read core/constitution.md before working. Keep private state and client work outside this engine repository.
 
-Follow docs/implementation-plan.md and the two master prompts in order; v2 takes precedence. Stop at each phase boundary for human approval.
+Follow docs/implementation-plan.md and the workflow guides. Stop at each phase boundary for human approval.
 
 ## Use the current chat as the outreach brain
 

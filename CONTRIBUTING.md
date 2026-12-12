@@ -1,6 +1,6 @@
 # Contributing
 
-Read `core/constitution.md`, the original master prompt, then v2 and `docs/implementation-plan.md`. Keep private state outside the engine. All workflow agents remain proposed until independently activated by a human.
+Read `core/constitution.md`, `AGENTS.md`, and `docs/implementation-plan.md`, then the guide for the workflow you are changing. Keep private state outside the engine. All workflow agents remain proposed until independently activated by a human.
 
 Use Python 3.11+ and Git. Install with `python -m pip install -e ".[dev]"`, then run:
 

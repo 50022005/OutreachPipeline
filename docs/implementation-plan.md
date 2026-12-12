@@ -2,12 +2,11 @@
 
 Status: Phases 1–8 implemented and verified for the user's current-chat profile: open the folder in Codex and ask for outreach. This uses existing typed validators and G1–G5, with no second model/API setup. See docs/chat-workflow.md, docs/reporting.md, and docs/phase-8-report.md. Local clone/install proofs passed. Optional autonomous agent and live mailbox acceptance remain separately configured; the original live standalone two-runner/fresh-machine acceptance is still pending, not represented as passed.
 
-## Source order and precedence
+## Maintained project references
 
-1. Read `stella-pipeline-master-prompt.md` for the original outreach requirements and detailed stage contracts.
-2. Read `stella-pipeline-master-prompt-v2.md` for the replacement architecture and extended requirements.
+Read `core/constitution.md` and the generated `AGENTS.md` instructions first, then the applicable workflow guide and agent contract. The original implementation prompts have been retired from the current source tree; they are not needed to operate or extend the implemented engine. Historical versions remain available in Git history.
 
-V2 takes precedence where the documents conflict. Preserve compatible v1 details, including evidence-backed briefs, claim maps, discovery questions, quote terms, and acceptance-criterion QA reports. In particular, do not implement v1's repository-local database, lead artefacts, build repositories, or Claude-only agent definitions.
+The constitution, human G1–G5 gates, reviewed permissions, and existing validated contracts remain authoritative. Preserve evidence-backed briefs, claim maps, discovery questions, quote terms, and acceptance-criterion QA reports. Keep operational state in the private state directory and client code in separate work repositories; vendor instructions are generated from neutral sources.
 
 ## Stack
 
@@ -17,8 +16,6 @@ Use Python 3.13 for the engine, with a packaged `pipeline` CLI, SQLite through t
 
 ```text
 OutreachPipeline/
-  stella-pipeline-master-prompt.md
-  stella-pipeline-master-prompt-v2.md
   pyproject.toml
   .gitignore
   .env.example                 # names/placeholders only

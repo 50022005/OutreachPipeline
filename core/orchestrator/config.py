@@ -7,7 +7,7 @@ from core.orchestrator.security import is_linked_path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-if not (ROOT / "stella-pipeline-master-prompt-v2.md").is_file():
+if not (ROOT / "registry.yaml").is_file() or not (ROOT / "core/constitution.md").is_file():
     ROOT = Path(__file__).resolve().parents[1] / "_assets"
 
 
