@@ -350,8 +350,12 @@ def transition(db, ident, target):
         _transition(db, ident, target)
 
 
-def sendable(db, email_id):
+def sendable(db, email_id, *, _gmail_attempt=None):
     email = entity(db, "email", email_id)
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='gmail_sends'").fetchone():
+        pending = db.execute("SELECT id FROM gmail_sends WHERE email_id=? AND status IN ('dispatching','uncertain','sent')", (email_id,)).fetchone()
+        if pending and pending["id"] != _gmail_attempt:
+            raise PipelineError("Gmail send already attempted; reconcile its receipt instead of sending again")
     lead = entity(db, "lead", email["lead_id"])
     if is_suppressed(db, lead):
         raise PipelineError("Recipient is suppressed")
@@ -373,31 +377,36 @@ def confirm_manual_send(db, email_id, *, now=None, note=None, message_id=None):
         from core.inbox.parsing import message_id as validate_message_id
         validate_message_id(message_id)
     with transaction(db):
-        email, lead = sendable(db, email_id)
-        managed = (db.execute("SELECT 1 FROM sqlite_master WHERE name='email_drafts'").fetchone()
-                   and db.execute("SELECT 1 FROM email_drafts WHERE email_id=?", (email_id,)).fetchone())
-        if managed:
-            from core.outreach.delivery import check_confirmation
-            outreach_settings = check_confirmation(db, email, lead, now, note)
-        if email["kind"] == "initial":
-            day_start = now.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
-            day_end = (now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)).isoformat()
-            count = db.execute("SELECT COUNT(*) FROM emails WHERE kind='initial' AND sent_at>=? AND sent_at<?", (day_start, day_end)).fetchone()[0]
-            if count >= 20:
-                raise PipelineError("Daily cap of 20 new emails reached (UTC day)")
-            _transition(db, lead["id"], "sent", sending=True)
-        elif email["kind"] == "followup":
-            if not 1 <= email["sequence"] <= 3:
-                raise PipelineError("Maximum three follow-ups")
-            last = db.execute("SELECT sent_at FROM emails WHERE lead_id=? AND sent_at IS NOT NULL ORDER BY sent_at DESC LIMIT 1", (lead["id"],)).fetchone()
-            if not last or now - datetime.fromisoformat(last["sent_at"]) < timedelta(days=4):
-                raise PipelineError("Follow-ups require four days after the last message")
-            _transition(db, lead["id"], f"followup_{email['sequence']}", sending=True)
-        db.execute("UPDATE emails SET status='sent',sent_at=? WHERE id=?", (now.isoformat(), email_id))
-        if message_id is not None:
-            db.execute("INSERT INTO outbound_receipts(email_id,message_id) VALUES(?,?)", (email_id, message_id))
-        if managed:
-            db.execute("UPDATE export_items SET status='confirmed' WHERE email_id=? AND revision=? AND status='pending'", (email_id, email["revision"]))
-            from core.outreach.delivery import schedule
-            schedule(db, outreach_settings, lead_id=lead["id"])
-        audit(db, "manual_send_confirmed", email_id, {"sent_at": now.isoformat(), "human_note": note})
+        _record_send(db, email_id, now, note, message_id)
+
+
+def _record_send(db, email_id, now, note, message_id=None, *, gmail_attempt=None):
+    """Shared gated state update; callers own the write transaction and proof."""
+    email, lead = sendable(db, email_id, _gmail_attempt=gmail_attempt)
+    managed = (db.execute("SELECT 1 FROM sqlite_master WHERE name='email_drafts'").fetchone()
+               and db.execute("SELECT 1 FROM email_drafts WHERE email_id=?", (email_id,)).fetchone())
+    if managed:
+        from core.outreach.delivery import check_confirmation
+        outreach_settings = check_confirmation(db, email, lead, now, note)
+    if email["kind"] == "initial":
+        day_start = now.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+        day_end = (now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)).isoformat()
+        count = db.execute("SELECT COUNT(*) FROM emails WHERE kind='initial' AND sent_at>=? AND sent_at<?", (day_start, day_end)).fetchone()[0]
+        if count >= 20:
+            raise PipelineError("Daily cap of 20 new emails reached (UTC day)")
+        _transition(db, lead["id"], "sent", sending=True)
+    elif email["kind"] == "followup":
+        if not 1 <= email["sequence"] <= 3:
+            raise PipelineError("Maximum three follow-ups")
+        last = db.execute("SELECT sent_at FROM emails WHERE lead_id=? AND sent_at IS NOT NULL ORDER BY sent_at DESC LIMIT 1", (lead["id"],)).fetchone()
+        if not last or now - datetime.fromisoformat(last["sent_at"]) < timedelta(days=4):
+            raise PipelineError("Follow-ups require four days after the last message")
+        _transition(db, lead["id"], f"followup_{email['sequence']}", sending=True)
+    db.execute("UPDATE emails SET status='sent',sent_at=? WHERE id=?", (now.isoformat(), email_id))
+    if message_id is not None:
+        db.execute("INSERT INTO outbound_receipts(email_id,message_id) VALUES(?,?)", (email_id, message_id))
+    if managed:
+        db.execute("UPDATE export_items SET status='confirmed' WHERE email_id=? AND revision=? AND status='pending'", (email_id, email["revision"]))
+        from core.outreach.delivery import schedule
+        schedule(db, outreach_settings, lead_id=lead["id"])
+    audit(db, "gmail_send_confirmed" if gmail_attempt else "manual_send_confirmed", email_id, {"sent_at": now.isoformat(), "human_note": note, **({"gmail_attempt": gmail_attempt} if gmail_attempt else {})})

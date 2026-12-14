@@ -37,7 +37,9 @@ The current Codex chat supplies the reasoning. **No additional model API keys, s
 
 Your business settings, leads, drafts, reports, and client work stay outside this shared engine repository. Private state defaults to `~/.pipeline`; Codex sets it up explicitly. Never put credentials or client data into this repository.
 
-You review leads and approve outgoing drafts at the applicable gates. **Nothing is sent automatically:** the current engine exports approved messages for manual sending. Work continues while the chat is active; it does not run unattended after the conversation stops.
+You review leads and approve outgoing drafts at the applicable gates. A supervisor review checks the selected material and prepares a concise decision for you. **You can approve and send here in chat:** with Gmail connected, say “Approve and send these emails through my Gmail” after reviewing the specific recipients and messages. Codex uses the connected Gmail tools, checks the actual sent result, and records it in private state. No SMTP setup is needed. Without a Gmail connector, manual export remains available. See [Gmail sending and supervisor reviews](docs/gmail-connector.md).
+
+The supervisor prepares checks; it does not replace your final G1–G5 decisions. Nothing sends without the applicable approval and selected-email send instruction. Work continues while the chat is active; it does not run unattended after the conversation stops.
 
 ### Continue in another chat
 
@@ -51,7 +53,7 @@ The engine includes reports, supervisor briefs, chat-scoped handoffs, and portab
 
 Scout intake, public page capture, strict qualification, and G1 lead review are implemented. See `docs/lead-engine.md` for input formats and commands. Model agents remain proposed until a human activates them and configures verified models and budgets.
 
-Email drafting, evidence claim maps, G2 review/edits, private CSV export, manual-send confirmations, and follow-up scheduling are implemented. See `docs/outreach.md`. `pipeline send` exports files only; it has no SMTP/Gmail transport.
+Email drafting, evidence claim maps, G2 review/edits, private CSV export, manual-send confirmations, and follow-up scheduling are implemented. See `docs/outreach.md`. `pipeline send` exports files only; `pipeline gmail` supplies the guarded handoff to the current chat’s connected Gmail tools. The CLI itself has no SMTP or network sender.
 
 Inbox ingestion, conservative reply triage, bounce/complaint suppression, G3 response review, and opt-in read-only IMAP polling are implemented. See `docs/inbox.md`. `.eml`/Maildir import and the synthetic demo need no mailbox credentials.
 
@@ -131,8 +133,8 @@ The hook rejects protected/implementation/prompt/configuration changes without a
 
 ## What is implemented
 
-- Packaged CLI, private-path validation, idempotent initialization, SQLite migrations through version 8, offline doctor and reports.
-- Workflow state machine, G1–G5 records, content binding, immediate permanent suppression, manual-send confirmation safeguards, 20/day cap, three-follow-up limit, and four-day scheduling helper. These are foundation services; there is no external sender.
+- Packaged CLI, private-path validation, idempotent initialization, SQLite migrations through version 9, offline doctor and reports.
+- Workflow state machine, G1–G5 records, content binding, immediate permanent suppression, manual-send confirmation safeguards, 20/day cap, three-follow-up limit, and four-day scheduling helper. These services also protect the optional current-chat Gmail handoff.
 - Token reservations/settlement, structured-output validation, one global schema repair, bounded fallback, explicit QA runner/model exclusion, input context bounds, and credential redaction.
 - Codex adapter with locally verified flags; configurable verified adapters for Claude, Gemini, and generic CLIs; neutral proposed agent contracts and generated vendor instructions.
 - Guard hook, CI template, tests, and documentation.
@@ -141,7 +143,7 @@ Phase 2 adds `research`, `scout`, `qualify`, `review leads`, `run stella-outreac
 
 Phase 3 adds `draft`, `review emails`, `send --export`, `send --confirm-sent`, and `schedule`. Draft bodies are assembled from typed units and an engine-owned identity/address/opt-out footer. Editing copy withdraws G2 and pending exports; reapproval is explicit. CSV reservations and confirmations enforce the configured daily cap, with suppression and due-time checks repeated before export.
 
-Phase 4 adds `replies`, `review replies`, and optional outgoing Message-ID recording at manual confirmation. Read-only IMAP uses private configuration, explicit external opt-in, bounded UID fetching, and checkpoints. G3 replies reuse draft integrity, edit history, CSV export, suppression, and manual confirmation controls. No reply is sent automatically.
+Phase 4 adds `replies`, `review replies`, and optional outgoing Message-ID recording at manual confirmation. Read-only IMAP uses private configuration, explicit external opt-in, bounded UID fetching, and checkpoints. G3 replies reuse draft integrity, edit history, CSV export, suppression, and manual confirmation controls. G3-approved responses can use the same exact-body Gmail handoff; see its documented standalone-message threading behavior.
 
 Phase 5 adds `spec` and `review specs`: versioned scope, acceptance criteria, architecture, estimates, questions, quote, and build prompt; G4 review; manual proposal export; and captured explicit client acceptance. Pricing stays unknown until the human supplies rate, offer range, and capacity. See `docs/solution.md` and run `python scripts/demo_solution.py` for an offline synthetic demonstration.
 
@@ -155,4 +157,8 @@ There are 55 deterministic contract cases, reported separately from model/tier q
 
 ## Release status
 
-Version 0.8.1 has completed its initial owner review. See [the release checklist](docs/release-review.md), [contributing](CONTRIBUTING.md), and [security boundaries](SECURITY.md). Licensed under [MIT](LICENSE), copyright 2026 Muhammad Hashim. The project is published publicly at [50022005/OutreachPipeline](https://github.com/50022005/OutreachPipeline). Fresh-machine/live-provider acceptance remains unverified.
+Version 0.9.0 adds current-chat Gmail sending and supervisor preflight to the previously reviewed engine. See [the release checklist](docs/release-review.md), [contributing](CONTRIBUTING.md), and [security boundaries](SECURITY.md). Licensed under [MIT](LICENSE), copyright 2026 Muhammad Hashim. The project is published publicly at [50022005/OutreachPipeline](https://github.com/50022005/OutreachPipeline). Fresh-machine/live-provider acceptance remains unverified.
+
+## Connected Gmail and supervisor preflight
+
+Say “Do outreach, show me the supervisor checks, and send through Gmail after I approve.” The assistant uses `supervise` for selected G1–G5 review cards and `gmail prepare/begin/reported/complete` for one-use connector sends and independently read SENT receipts. Unknown deliveries block retry and remain visible to a fresh chat. Local tests use synthetic connector evidence; real delivery requires the host's connected Gmail tools and your approved messages. See [the connector guide](docs/gmail-connector.md).

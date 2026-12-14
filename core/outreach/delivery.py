@@ -80,7 +80,14 @@ def available_slots(db, settings, now, *, exclude_email=None):
     reserved = db.execute("SELECT COUNT(*) FROM export_items i JOIN emails e ON e.id=i.email_id WHERE i.status='pending' "
                           "AND i.reserved_day=? AND e.kind='initial' AND e.status!='sent' AND (? IS NULL OR e.id!=?)",
                           (day, exclude_email, exclude_email)).fetchone()[0]
-    return policy(settings)["max_new_per_day"] - sent - reserved
+    extra = 0
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='gmail_sends'").fetchone():
+        extra = db.execute("SELECT COUNT(*) FROM gmail_sends g JOIN emails e ON e.id=g.email_id WHERE e.kind='initial' "
+                           "AND (? IS NULL OR e.id!=?) AND ((g.status IN ('dispatching','uncertain') AND NOT EXISTS "
+                           "(SELECT 1 FROM export_items x WHERE x.email_id=e.id AND x.status='pending' AND x.reserved_day=?)) "
+                           "OR (g.status='sent' AND g.finalized=0 AND g.sent_at>=? AND g.sent_at<?))",
+                           (exclude_email, exclude_email, day, start.isoformat(), end.isoformat())).fetchone()[0]
+    return policy(settings)["max_new_per_day"] - sent - reserved - extra
 
 
 def csv_bytes(rows):

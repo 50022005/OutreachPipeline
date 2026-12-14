@@ -1,6 +1,6 @@
-# Outreach drafting and manual export
+# Outreach drafting, review, and delivery
 
-Phase 3 works without an LLM using deterministic templates or imported structured drafts. No SMTP or Gmail send/draft integration is enabled. The optional writer runner is wired to the existing budgeted dispatcher but remains proposed and disabled until human activation and configuration.
+Phase 3 works without an LLM using deterministic templates or imported structured drafts. The local CLI has no SMTP sender. The current chat can use the [connected Gmail handoff](gmail-connector.md) after explicit approval; manual CSV export remains available. The optional writer runner is wired to the existing budgeted dispatcher but remains proposed and disabled until human activation and configuration.
 
 ## Setup
 
@@ -79,3 +79,9 @@ python scripts/demo_outreach.py
 The writer command requires human activation of outreach_writer, verified concrete models, an approved per-agent budget, global token budgets, and actual external per-call quota enforcement. It stages only the selected lead's evidence and matched-offer context; model output undergoes the same validation as imported copy and cannot approve itself. A dry-run makes no model call or state/file changes.
 
 pipeline eval now runs twenty deterministic stage-contract cases, including five writer and five reply-triage cases. It claims no LLM quality score. The demo creates a fresh temporary home with explicitly synthetic company/source/identity/approval/send fixtures, produces four drafts, exports one initial message, simulates a manual-send confirmation, and shows scheduling. It sends no real email and uses no network or model credentials. See inbox.md for the G3 reply path and optional Message-ID recording.
+
+## Current-chat Gmail and supervisor checks
+
+`supervise G1 <lead-id>` and `supervise G2 <email-id>` prepare read-only review cards; G3 covers captured replies, and G4/G5 cover scope and delivery. The chat supplies semantic review. None of these cards writes an approval or activates a background agent.
+
+For user-selected approved emails, use the [Gmail connector guide](gmail-connector.md). The handoff preserves exact content, private identity, suppression, due-time rules, existing approvals, caps, and proof of actual Gmail delivery. Do not change the default local outbound configuration to enable it. Unknown connector results cannot be retried; they require reconciliation. This route uses Codex's connected Gmail tools, not SMTP or a standalone OAuth client.

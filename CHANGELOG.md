@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — connected Gmail and supervisor preflight
+
+- Current-chat Gmail connector handoffs after explicit selected-message approval; no SMTP or standalone Gmail credentials.
+- One-use dispatch, persisted provider IDs, independently read SENT proof, duplicate prevention, conservative unknown-delivery reservations, and policy-exception records.
+- Read-only supervisor review cards for G1–G5 and pending Gmail recovery in fresh chats. Human approvals and proposed-agent permissions remain unchanged.
+- Schema 9 migration retains existing state. Offline tests use synthetic connector results; they make no real-mail delivery claim.
+
 ## 0.8.1 — initial publication candidate
 
 - Chat-first setup and resumption across fresh chats using private saved state.

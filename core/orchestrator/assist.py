@@ -34,13 +34,18 @@ def status(db, settings):
             except PipelineError:
                 action = "human_G1"
         if state in {"email_drafted", "email_approved"}:
-            action = "human_G2_or_manual_export"
+            action = "supervisor_then_human_G2_or_approved_gmail_send"
         if state in {"sent", "followup_1", "followup_2", "followup_3", "replied", "question", "wrong_person"}:
             action = "import_or_review_replies_and_due_followups"
         items.append({"lead_id": ident, "state": state, "next_action": action or "inspect_current_record"})
     missing_research = ["niche"] if not settings.get("niche") else []
     pending = [{"packet_id": r["id"], "stage": r["stage"], "lead_id": r["lead_id"], "reply_id": r["reply_id"]} for r in db.execute("SELECT id,stage,lead_id,reply_id FROM assist_packets WHERE result IS NULL ORDER BY created_at,id LIMIT 10")]
+    gmail = []
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='gmail_sends'").fetchone():
+        gmail = [dict(r) for r in db.execute("SELECT id,email_id,account,status,message_id,finalized,reconciliation_error FROM gmail_sends WHERE status IN ('prepared','dispatching','uncertain') OR (status='sent' AND finalized=0) ORDER BY created_at,id LIMIT 10")]
     return {"mode": "current_chat_assistance", "background_runner_required": False,
+            "pending_gmail_sends": gmail,
+            "gmail_resume_rule": "For dispatching/uncertain sends, verify the recorded provider message ID or investigate Sent mail; never call send again. Prepared handoffs still need current approvals and an explicit selected-email send instruction.",
             "saved_target": {k: settings.get(k) for k in ("niche", "target_countries", "company_size")},
             "pending_chat_tasks": pending,
             "resume_note": "A fresh chat needs no previous conversation. Use saved configuration and database facts; pending packet metadata is not approval or proof of current validity. Reprepare/validate the selected task before applying.",

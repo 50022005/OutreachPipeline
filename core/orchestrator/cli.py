@@ -113,6 +113,7 @@ def doctor(paths):
     if not isinstance(stella.get("followup_spacing_days"), int) or stella["followup_spacing_days"] < 4:
         raise PipelineError("Follow-up spacing cannot be below four days")
     result["outbound"] = "disabled"
+    result["gmail_connector"] = {"execution": "current_chat_only", "requires_selected_email_approval": True, "guide": "docs/gmail-connector.md"}
     result["interaction"] = {"default": "current_chat_assistance", "separate_model_runner_required": False, "guide": "docs/chat-workflow.md"}
     result["status"] = "ready_with_configuration_pending" if result["warnings"] else "ready"
     return result
@@ -130,7 +131,7 @@ def parser():
     root.add_argument("--home", help="Private state directory outside engine")
     root.add_argument("--workspace", help="Separate project repository directory")
     commands = root.add_subparsers(dest="command", required=True)
-    for name in ("init", "doctor", "render", "guard", "review", "suppress", "transition", "report", "scout", "qualify", "research", "run", "eval", "draft", "send", "schedule", "replies", "spec", "build", "qa", "retrospective", "improve", "forge", "rollback", "assist"):
+    for name in ("init", "doctor", "render", "guard", "review", "suppress", "transition", "report", "scout", "qualify", "research", "run", "eval", "draft", "send", "schedule", "replies", "spec", "build", "qa", "retrospective", "improve", "forge", "rollback", "assist", "gmail", "supervise"):
         sub = commands.add_parser(name)
         sub.add_argument("--dry-run", action="store_true")
         if name == "doctor":
@@ -208,6 +209,16 @@ def parser():
             sub.add_argument("--save", action="store_true")
             sub.add_argument("--run-agent", action="store_true")
             sub.add_argument("--allow-external", action="store_true")
+        elif name == "gmail":
+            sub.add_argument("action", choices=["prepare", "begin", "reported", "complete", "uncertain", "status"])
+            sub.add_argument("--email-id")
+            sub.add_argument("--send-id")
+            sub.add_argument("--account", help="Email returned by the connected Gmail get_profile tool")
+            sub.add_argument("--input", help="Private JSON capture of Gmail read_email full result")
+            sub.add_argument("--allow-external", action="store_true")
+        elif name == "supervise":
+            sub.add_argument("gate", choices=["G1", "G2", "G3", "G4", "G5"])
+            sub.add_argument("id")
         elif name == "assist":
             sub.add_argument("--stage", choices=sorted(ASSIST_SCHEMAS))
             sub.add_argument("--lead-id")
@@ -323,6 +334,33 @@ def execute(args):
         if args.smoke:
             result["smoke"] = smoke(paths, args.allow_external, args.dry_run, names=args.runner, minimum=args.require_runners)
         return result
+    if args.command in {"gmail", "supervise"}:
+        with closing(connect(paths.db, readonly=args.dry_run or args.command == "supervise" or args.action == "status")) as db:
+            if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+                raise PipelineError("Run pipeline init to update private state")
+            if args.command == "supervise":
+                from core.reporting.review import review as supervise
+                return supervise(db, args.gate, args.id)
+            from core.outreach import gmail
+            if args.action == "prepare":
+                if not args.email_id or not args.account:
+                    raise PipelineError("Gmail prepare needs --email-id and connected --account")
+                return gmail.prepare(db, paths.home, args.email_id, args.account, dry_run=args.dry_run)
+            if not args.send_id:
+                raise PipelineError("This Gmail action needs --send-id")
+            if args.action == "begin":
+                return gmail.begin(db, args.send_id, args.account, allow_external=args.allow_external, dry_run=args.dry_run)
+            if args.action == "reported":
+                if not args.input:
+                    raise PipelineError("Gmail reported needs --input capturing the actual connector send result")
+                return gmail.reported(db, args.send_id, read_json(args.input, {"type": "object"}), dry_run=args.dry_run)
+            if args.action == "complete":
+                if not args.input:
+                    raise PipelineError("Gmail complete needs --input with an independently read SENT message")
+                return gmail.complete(db, args.send_id, read_json(args.input, {"type": "object"}), dry_run=args.dry_run)
+            if args.action == "uncertain":
+                return gmail.uncertain(db, args.send_id, dry_run=args.dry_run)
+            return gmail.view(gmail.record(db, args.send_id))
     if args.command == "assist":
         if not paths.db.exists():
             return {"mode": "current_chat_assistance", "initialized": False, "next_action": "Run python -m core init to create private state; then continue the user's workflow", "background_runner_required": False}

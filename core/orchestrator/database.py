@@ -226,7 +226,28 @@ CREATE TRIGGER IF NOT EXISTS report_snapshots_no_update BEFORE UPDATE ON report_
 CREATE TRIGGER IF NOT EXISTS report_snapshots_no_delete BEFORE DELETE ON report_snapshots BEGIN SELECT RAISE(ABORT,'Report snapshots are append-only'); END;
 """
 
-SCHEMA_VERSION = 8
+GMAIL_SCHEMA = """
+CREATE TABLE IF NOT EXISTS gmail_sends(
+ id TEXT PRIMARY KEY, email_id TEXT NOT NULL REFERENCES emails(id), revision INTEGER NOT NULL,
+ fingerprint TEXT NOT NULL, account TEXT NOT NULL, payload TEXT NOT NULL,
+ status TEXT NOT NULL CHECK(status IN ('prepared','dispatching','uncertain','sent','cancelled')),
+ created_at TEXT NOT NULL, started_at TEXT, message_id TEXT, thread_id TEXT,
+ sent_at TEXT, proof TEXT, finalized INTEGER NOT NULL DEFAULT 0, reconciliation_error TEXT,
+ UNIQUE(account,message_id));
+CREATE UNIQUE INDEX IF NOT EXISTS one_gmail_delivery ON gmail_sends(email_id)
+ WHERE status IN ('prepared','dispatching','uncertain','sent');
+CREATE TRIGGER IF NOT EXISTS gmail_no_delete BEFORE DELETE ON gmail_sends
+ BEGIN SELECT RAISE(ABORT,'Gmail send records are retained'); END;
+CREATE TRIGGER IF NOT EXISTS gmail_snapshot_immutable BEFORE UPDATE ON gmail_sends
+ WHEN NEW.id!=OLD.id OR NEW.email_id!=OLD.email_id OR NEW.revision!=OLD.revision
+ OR NEW.fingerprint!=OLD.fingerprint OR NEW.account!=OLD.account OR NEW.payload!=OLD.payload
+ OR NEW.created_at!=OLD.created_at OR OLD.status='sent'
+ OR (OLD.message_id IS NOT NULL AND NEW.message_id IS NOT OLD.message_id)
+ OR (OLD.thread_id IS NOT NULL AND NEW.thread_id IS NOT OLD.thread_id)
+ BEGIN SELECT RAISE(ABORT,'Gmail snapshots and sent receipts are immutable'); END;
+"""
+
+SCHEMA_VERSION = 9
 
 
 def connect(path: Path, *, readonly=False):
@@ -245,7 +266,7 @@ def migrate(path: Path):
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if version > SCHEMA_VERSION:
             raise PipelineError("Database is newer than this engine; upgrade the engine")
-        db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + RESEARCH_SCHEMA + OUTREACH_SCHEMA + INBOX_SCHEMA + SOLUTION_SCHEMA + BUILD_SCHEMA + EVOLUTION_SCHEMA + REPORTING_SCHEMA +
+        db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + RESEARCH_SCHEMA + OUTREACH_SCHEMA + INBOX_SCHEMA + SOLUTION_SCHEMA + BUILD_SCHEMA + EVOLUTION_SCHEMA + REPORTING_SCHEMA + GMAIL_SCHEMA +
                          "\nINSERT OR IGNORE INTO schema_migrations(version) VALUES(1);"
                          "\nINSERT OR IGNORE INTO schema_migrations(version) VALUES(2);"
                          "\nINSERT OR IGNORE INTO schema_migrations(version) VALUES(3);"
@@ -253,7 +274,8 @@ def migrate(path: Path):
                          "\nINSERT OR IGNORE INTO schema_migrations(version) VALUES(5);"
                          "\nINSERT OR IGNORE INTO schema_migrations(version) VALUES(6);"
                          "\nINSERT OR IGNORE INTO schema_migrations(version) VALUES(7);"
-                         "\nINSERT OR IGNORE INTO schema_migrations(version) VALUES(8);\nPRAGMA user_version=8;\nCOMMIT;")
+                         "\nINSERT OR IGNORE INTO schema_migrations(version) VALUES(8);"
+                         "\nINSERT OR IGNORE INTO schema_migrations(version) VALUES(9);\nPRAGMA user_version=9;\nCOMMIT;")
 
 
 @contextmanager

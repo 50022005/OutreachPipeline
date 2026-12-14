@@ -82,6 +82,13 @@ def health(db, report, *, stuck_hours=48):
         add("runs.retained_estimate", unknown_usage, "info", "Unknown/unsettled usage retains conservative token charges; it is not measured consumption.")
     for key, value in report["funnel"]["activity"].items():
         facts[f"funnel.{key}"] = value
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='gmail_sends'").fetchone():
+        pending_gmail = [r["id"] for r in db.execute("SELECT id FROM gmail_sends WHERE status IN ('dispatching','uncertain')")]
+        exception_gmail = [r["id"] for r in db.execute("SELECT id FROM gmail_sends WHERE status='sent' AND finalized=0")]
+        if pending_gmail:
+            add("gmail.unresolved_delivery", pending_gmail[:20], "critical", "Reconcile Gmail delivery before doing anything that could resend these emails. Do not retry the connector call.")
+        if exception_gmail:
+            add("gmail.policy_exception", exception_gmail[:20], "critical", "Gmail confirmed delivery but workflow state could not be finalized. Inspect the retained receipt and policy exception; no approval or suppression was overridden.")
     facts["usage.hosted_chat"] = "Not metered by this local ledger; no per-chat token/cost or hard ceiling is claimed"
     return {"summary": f"{len(alerts)} operating alerts; {pending} pending recorded gate decisions. Human-led chat mode needs no background model setup.",
             "alerts": alerts, "gaps": gaps, "decision_reasons": ["Derived from stored operational metadata; no rule, approval, budget, or agent state was changed"], "facts": facts}

@@ -22,7 +22,7 @@ def test_init_is_idempotent_and_doctor_is_offline(paths):
     initialize(paths)
     assert env.read_text() == "# Private human customization\n"
     with connect(paths.db) as db:
-        assert db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 8
+        assert db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 9
     assert doctor(paths)["outbound"] == "disabled"
 
 

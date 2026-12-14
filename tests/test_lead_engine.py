@@ -170,7 +170,7 @@ def test_migration_preserves_v1_data_and_refuses_future_version(tmp_path):
         connection.execute("INSERT INTO leads(id,company,domain) VALUES('old','Existing','existing.test')")
     migrate(path)
     with connect(path) as connection:
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 8
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 9
         assert connection.execute("SELECT company FROM leads").fetchone()[0] == "Existing"
         connection.execute("PRAGMA user_version=99")
     with pytest.raises(PipelineError, match="newer"):
