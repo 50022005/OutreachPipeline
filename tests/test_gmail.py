@@ -57,7 +57,8 @@ def test_connector_handoff_and_verified_receipt_preserve_human_gates(outreach):
     assert db.execute("SELECT status FROM emails WHERE id=?", (email["id"],)).fetchone()[0] == "sent"
     assert db.execute("SELECT COUNT(*) FROM approvals").fetchone()[0] == before
     assert db.execute("SELECT message_id FROM outbound_receipts WHERE email_id=?", (email["id"],)).fetchone()[0] == "<synthetic123@example.test>"
-    assert db.execute("SELECT 1 FROM audit_events WHERE action='gmail_send_confirmed'").fetchone()
+    event = json.loads(db.execute("SELECT details FROM audit_events WHERE action='gmail_send_confirmed'").fetchone()[0])
+    assert "connector_note" in event and "human_note" not in event
     assert not db.execute("SELECT 1 FROM audit_events WHERE action='manual_send_confirmed'").fetchone()
     assert gmail.complete(db, item["id"], receipt(packet), now=NOW)["unchanged"]
     with pytest.raises(PipelineError):

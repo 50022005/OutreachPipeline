@@ -409,4 +409,6 @@ def _record_send(db, email_id, now, note, message_id=None, *, gmail_attempt=None
         db.execute("UPDATE export_items SET status='confirmed' WHERE email_id=? AND revision=? AND status='pending'", (email_id, email["revision"]))
         from core.outreach.delivery import schedule
         schedule(db, outreach_settings, lead_id=lead["id"])
-    audit(db, "gmail_send_confirmed" if gmail_attempt else "manual_send_confirmed", email_id, {"sent_at": now.isoformat(), "human_note": note, **({"gmail_attempt": gmail_attempt} if gmail_attempt else {})})
+    audit(db, "gmail_send_confirmed" if gmail_attempt else "manual_send_confirmed", email_id,
+          {"sent_at": now.isoformat(), "connector_note" if gmail_attempt else "human_note": note,
+           **({"gmail_attempt": gmail_attempt} if gmail_attempt else {})})
